@@ -33,6 +33,10 @@ function usesOrcaCloud(bot: Bot, webhooks: boolean): boolean {
   )
 }
 
+// decloud: no cloud account in this fork, so the bot's connectors never show cloud sign-in lines.
+// Flip to true to restore the stock notice.
+const DECLOUD_SHOW_CLOUD_SIGN_IN_NOTICE = false
+
 export function BotCloudSignInNotice({
   bot,
   webhooks
@@ -47,6 +51,9 @@ export function BotCloudSignInNotice({
   const refused =
     useConnectorNeedsSignIn(LOCAL_EXECUTION_HOST_ID) && bot.hostId === LOCAL_EXECUTION_HOST_ID
   const resume = (): Promise<void> => refreshBotCloudReads(bot)
+  if (!DECLOUD_SHOW_CLOUD_SIGN_IN_NOTICE) {
+    return null
+  }
   if (signedOut && usesOrcaCloud(bot, webhooks)) {
     return (
       <OrcaCloudSignInLine

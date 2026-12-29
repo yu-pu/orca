@@ -5,6 +5,9 @@ import { useOrcaProfileAuthStatusRefresh } from '@/components/orca-profiles/use-
 import { useTranslate } from '@/i18n/use-translate'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
+// decloud: no cloud account in this fork, so the share-skills sign-in block never shows.
+// Flip to true to restore the stock block.
+const DECLOUD_SHOW_SKILLS_SIGN_IN = false
 import { SettingsSwitchRow } from '../../form-controls/SettingsFormControls'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
 import { OrcaSignInButton, OrcaSignInWaitNotice } from '../../../orca-profiles/OrcaSignInProgress'
@@ -169,7 +172,7 @@ export function ShareSkillsSettingsPane({
           />
         ) : null}
 
-        {!signedIn ? (
+        {!signedIn && DECLOUD_SHOW_SKILLS_SIGN_IN ? (
           <section data-settings-row="" className="flex flex-wrap items-center gap-4 py-3">
             <div className="min-w-0 grow basis-48 space-y-1">
               <h3 className="text-sm font-medium">

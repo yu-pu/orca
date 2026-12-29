@@ -38,9 +38,25 @@ function endpoint(baseUrl: string, path: string): string {
 }
 
 export function getOrcaCloudAuthConfig(
-  env: NodeJS.ProcessEnv = process.env,
-  packaged: boolean = isPackagedOrcaBuild(),
-  managed: boolean = isDeviceManaged()
+  _env: NodeJS.ProcessEnv = process.env,
+  _packaged: boolean = isPackagedOrcaBuild(),
+  _managed: boolean = isDeviceManaged()
+): { configured: true; config: OrcaCloudAuthConfig } | { configured: false; setupMessage: string } {
+  // decloud: this fork runs fully local; Orca Cloud sign-in is never configured, so auth, the
+  // connector cloud, relay tokens and cloud reports all stay unreachable. To restore the stock
+  // endpoint resolution, reinstate the original body from commit 486efc99^ (getOrcaCloudAuthConfigOriginal).
+  return {
+    configured: false,
+    setupMessage: 'Orca Cloud sign-in is not configured for this build.'
+  }
+}
+
+// decloud: original stock implementation, retained for easy revert. Exported so unused-variable
+// checks leave it alone; nothing in this fork calls it.
+export function getOrcaCloudAuthConfigOriginal(
+  env: NodeJS.ProcessEnv,
+  packaged: boolean,
+  managed: boolean
 ): { configured: true; config: OrcaCloudAuthConfig } | { configured: false; setupMessage: string } {
   // Packaged managed builds pin first-party endpoints so local env vars cannot spoof orca-cloud.
   const effectiveEnv: NodeJS.ProcessEnv = packaged && managed ? {} : env

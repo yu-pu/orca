@@ -52,9 +52,13 @@ export function AppRailAccountMenuContent({
   viewAtOpenRef
 }: AppRailAccountMenuContentProps): React.JSX.Element {
   const t = useTranslate()
+  // decloud: this fork has no cloud sign-in, so the Sign in row never shows and the identity row
+  // never opens the hidden account section. Flip the flag to true to restore stock behavior.
+  const DECLOUD_HIDE_SIGN_IN = true
   const canSignIn = useAppStoreKey(
     'orcaProfileAuthStatus',
-    (orcaProfileAuthStatus) => orcaProfileAuthStatus?.configured === true
+    (orcaProfileAuthStatus) =>
+      !DECLOUD_HIDE_SIGN_IN && orcaProfileAuthStatus?.configured === true
   )
   const reconnect = useAppStoreKey(
     'orcaProfileAuthStatus',
@@ -68,7 +72,8 @@ export function AppRailAccountMenuContent({
   )
   const settingsShortcut = useOptionalShortcutLabel('app.settings')
   // Orca Account is a desktop-only Settings section; keep the identity row static on paired Web.
-  const canOpenOrcaAccount = !isWebClientLocation()
+  // decloud: no cloud account, so the identity row never links to the hidden account section.
+  const canOpenOrcaAccount = !DECLOUD_HIDE_SIGN_IN && !isWebClientLocation()
 
   const openOrcaAccount = (): void => {
     appStoreActions.openSettingsTarget({ pane: 'orca-account', repoId: null })

@@ -23,6 +23,9 @@ import {
  * The desktop's or Electron `orca serve`'s connector, as this process's own Orca account.
  * Created before the window exists, so its sign-in and sign-out hooks always find it.
  */
+// decloud: the install itself stays (it also installs the local Telegram/Lark/iMessage hosts and
+// bot-avatar sync), but with getOrcaCloudAuthConfig() unconfigured the ConnectorCloud it creates is
+// null, so only the local half runs. The connect() call below is guarded separately.
 export function installMainProcessConnectorCloud(serve: boolean): void {
   if (isMainProcessCloudFenced() || !state.core.runtime || !state.store) {
     return
@@ -120,6 +123,8 @@ function connectWhenProxyReady(): void {
   void state.initialProxyApplicationReady.then(() => {
     // First: it needs no poll, so a connector that can't start doesn't stop it.
     host?.startPhoneAccess()
+    // decloud: no cloud sign-in means no ConnectorCloud was created, so this is a no-op; kept for
+    // an easy revert.
     mainProcessConnectorCloud()?.connect()
   })
 }

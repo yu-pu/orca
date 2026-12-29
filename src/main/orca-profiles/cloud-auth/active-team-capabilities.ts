@@ -8,11 +8,11 @@ import {
   type OrcaCloudTeamFeatureFlag
 } from '../../../shared/orca-profiles/orca-cloud-team-policy'
 import type { OrcaManagedAuthGateState } from '../../../shared/orca-profiles/orca-managed-policy'
-import { evaluateManagedAuthGate } from '../../../shared/orca-profiles/orca-managed-auth-gate'
+// decloud: evaluateManagedAuthGate and getManagedPolicyState were only used by the stock
+// getActiveManagedAuthGate body; reinstate these imports with it (see commit 486efc99^).
 import type { OrcaProfileSummary } from '../../../shared/orca-profiles/orca-profiles'
 import type { OrcaCloudSession } from '../cloud-session/profile-cloud-session-store'
 import { sessionBelongsToProfile } from '../cloud-session/profile-cloud-session-identity'
-import { getManagedPolicyState } from '../managed-policy/managed-policy-state'
 
 type ActiveTeamProfile = {
   root: string
@@ -217,23 +217,12 @@ export function onTeamCapabilitiesInvalidated(listener: () => void): () => void 
   }
 }
 
-export function getActiveManagedAuthGate(now = Date.now()): OrcaManagedAuthGateState | undefined {
-  const loadState = getManagedPolicyState()
-  if (loadState.status === 'none') {
-    return undefined
-  }
-  const session = getActiveCloudSession()
-  const cloud = active?.profile.cloud
-  return evaluateManagedAuthGate(
-    loadState,
-    {
-      state: cloud && session ? 'connected' : cloud ? 'reconnect-required' : 'local',
-      cloud,
-      organizations: session?.organizations,
-      capabilities: session?.capabilities
-    },
-    now
-  )
+export function getActiveManagedAuthGate(_now = Date.now()): OrcaManagedAuthGateState | undefined {
+  // decloud: this fork has no cloud sign-in, so a requireSignIn managed policy can never be
+  // satisfied; ignore the managed auth gate entirely instead of bricking the app. To restore the
+  // stock MDM gate, reinstate the original body from commit 486efc99^ (evaluateManagedAuthGate over
+  // the managed policy load state and the active cloud session).
+  return undefined
 }
 
 export function isActiveManagedAuthBlocked(now = Date.now()): boolean {
