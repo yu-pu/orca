@@ -60,7 +60,10 @@ export function MobilePairingConnectionOptions({
   const signedIn = authStatus?.state === 'connected'
   const reconnectRequired = authStatus?.state === 'reconnect-required'
   // Unconfigured builds have no Relay sign-in endpoint; mark unavailable instead of offering a dead CTA.
-  const configured = authStatus?.configured !== false
+  // decloud: no cloud account in this fork, so the Relay row is always unavailable and its
+  // sign-in panel never shows. Flip to true to restore the stock Relay option.
+  const DECLOUD_SHOW_RELAY = false
+  const configured = DECLOUD_SHOW_RELAY && authStatus?.configured !== false
   const needsSignIn = value === 'automatic' && !signedIn && configured
   // Availability is a property of the build, not of the current selection.
   const relayUnavailable = relayBlocked || (!signedIn && !configured)

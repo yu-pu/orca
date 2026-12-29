@@ -158,8 +158,11 @@ export function buildSetupSettingsSections(
   t: Translate = translate
 ): SettingsNavSection[] {
   const showDesktopOnlySettings = !isWebClient
+  // decloud: no cloud account in this fork, so the Orca Account settings section is not offered.
+  // Flip to true to restore the stock section.
+  const DECLOUD_SHOW_ORCA_ACCOUNT_SECTION = false
   return [
-    ...(showDesktopOnlySettings
+    ...(showDesktopOnlySettings && DECLOUD_SHOW_ORCA_ACCOUNT_SECTION
       ? [
           {
             id: 'orca-account',

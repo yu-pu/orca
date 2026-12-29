@@ -4,6 +4,10 @@ import { installRelayHost, type RelayHost } from '../runtime/mobile-cloud-relay/
 import type { OrcaRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
 import type { BackendServiceCleanup } from '../backend/service-composition'
 
+// decloud: this fork never installs the cloud relay host (no cloud sign-in; the installer would
+// already no-op on unconfigured auth). Set to true to restore the stock orcad relay.
+const DECLOUD_INSTALL_RELAY_HOST = false
+
 export type OrcadRelay = Pick<RelayHost, 'accountChanged' | 'signOutStarted'> & {
   start: (rpc: OrcaRuntimeRpcServer) => void
 }
@@ -25,28 +29,32 @@ export function createOrcadRelay(
     // Call after RPC starts and automations register their cleanups: cleanups run newest first, so
     // the fence comes before both.
     start: (rpc) => {
-      const app = getAppEnvironment()
-      const started = install({
-        runtimeRpc: rpc,
-        userDataPath: app.getPath('userData'),
-        appVersion: app.getVersion(),
-        // orcad applies no persisted proxy.
-        whenNetworkReady: Promise.resolve(),
-        isFenced: () => stopping,
-        // No window shows it; the log is where an operator looks.
-        onStatus: (status) => {
-          if (status !== lastStatus) {
-            lastStatus = status
-            console.error(`[orcad] relay ${status}`)
+      // decloud: no cloud sign-in in this fork, so orcad never installs the cloud relay host (its
+      // installer would no-op on unconfigured auth anyway). Flip to true to restore stock relay.
+      if (DECLOUD_INSTALL_RELAY_HOST) {
+        const app = getAppEnvironment()
+        const started = install({
+          runtimeRpc: rpc,
+          userDataPath: app.getPath('userData'),
+          appVersion: app.getVersion(),
+          // orcad applies no persisted proxy.
+          whenNetworkReady: Promise.resolve(),
+          isFenced: () => stopping,
+          // No window shows it; the log is where an operator looks.
+          onStatus: (status) => {
+            if (status !== lastStatus) {
+              lastStatus = status
+              console.error(`[orcad] relay ${status}`)
+            }
           }
-        }
-      })
-      host = started
-      registerCleanup(() => {
-        stopping = true
-        started.fence()
-        started.stop()
-      })
+        })
+        host = started
+        registerCleanup(() => {
+          stopping = true
+          started.fence()
+          started.stop()
+        })
+      }
     }
   }
 }
