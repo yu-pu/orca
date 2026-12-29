@@ -35,6 +35,8 @@ export function installOrcadConnector(
         // Records of which Slack drawing each bot shows get one bounded last try before exit.
         await runtime.parts.bots.records.slackIcons.shownRecords.finalSave()
       })
+      // decloud: no cloud sign-in means no ConnectorCloud exists, so connect() is a no-op; kept
+      // so reverting the auth-config change restores the stock cloud connector with no edit here.
       runtime.parts.bots.getConnectorCloud()?.connect()
       sharedHosts?.start(runtime, () => stopping)
     }

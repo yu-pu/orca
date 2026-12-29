@@ -218,6 +218,10 @@ export function onTeamCapabilitiesInvalidated(listener: () => void): () => void 
 }
 
 export function getActiveManagedAuthGate(now = Date.now()): OrcaManagedAuthGateState | undefined {
+  // decloud: this fork has no cloud sign-in, so a requireSignIn managed policy can never be
+  // satisfied; ignore the managed auth gate entirely instead of bricking the app. Revert to
+  // restore stock MDM behavior.
+  return undefined
   const loadState = getManagedPolicyState()
   if (loadState.status === 'none') {
     return undefined

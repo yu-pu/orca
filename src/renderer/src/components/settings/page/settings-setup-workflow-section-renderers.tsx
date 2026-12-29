@@ -31,6 +31,12 @@ export function renderOrcaAccountSettingsSection(
 ): React.JSX.Element | null {
   const { model, navigation, view } = context
   const serverName = getSettingsHostServerName(model, t)
+  // decloud: this fork has no cloud account, so the whole Orca Account settings section is hidden.
+  // Flip to true to restore the stock section.
+  const DECLOUD_HIDE_ORCA_ACCOUNT_SECTION = true
+  if (DECLOUD_HIDE_ORCA_ACCOUNT_SECTION) {
+    return null
+  }
   return model.showDesktopOnlySettings ? (
     <SettingsSection
       id="orca-account"

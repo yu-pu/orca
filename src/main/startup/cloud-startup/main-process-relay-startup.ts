@@ -14,8 +14,12 @@ import { isMainProcessCloudFenced } from './cloud-lifecycle'
  * The desktop's or Electron `orca serve`'s relay, as this process's own Orca account, so phones
  * reach it without a direct path. Register before proxy readiness; the install waits for it.
  */
+// decloud: this fork never installs the cloud relay host (no cloud sign-in; the installer would
+// already no-op on unconfigured auth). Flip to true to restore the stock relay host.
+const DECLOUD_INSTALL_RELAY_HOST = false
+
 export function startMainProcessRelayService(runtimeRpc: OrcaRuntimeRpcServer): void {
-  if (isMainProcessCloudFenced()) {
+  if (!DECLOUD_INSTALL_RELAY_HOST || isMainProcessCloudFenced()) {
     return
   }
   if (resolveObservabilityConsent().localFileEnabled) {

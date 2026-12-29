@@ -21,6 +21,10 @@ import {
 import { OrcaSignInWaitNotice } from '../orca-profiles/OrcaSignInProgress'
 import { appStoreActions } from '@/store/actions'
 
+// decloud: no cloud account in this fork, so the publish flow's sign-in prompt is hidden.
+// Flip to true to restore the stock prompt.
+const DECLOUD_SHOW_ARTIFACT_SIGN_IN = false
+
 export function ArtifactPublishButton({
   sourceKey,
   createRequest,
@@ -191,13 +195,15 @@ export function ArtifactPublishButton({
         </div>
 
         <div className="space-y-3 p-4">
-          {!signedIn ? (
+          {/* decloud: no cloud account in this fork, so the publish flow's sign-in prompt is
+              hidden; publishing itself reports 'unconfigured' if reached. Flip to show again. */}
+          {!signedIn && DECLOUD_SHOW_ARTIFACT_SIGN_IN ? (
             <ArtifactSignInPrompt
               configured={authStatus?.configured === true}
               reconnectRequired={authStatus?.state === 'reconnect-required'}
             />
           ) : null}
-          {!signedIn ? <OrcaSignInWaitNotice /> : null}
+          {!signedIn && DECLOUD_SHOW_ARTIFACT_SIGN_IN ? <OrcaSignInWaitNotice /> : null}
 
           {!sharingEnabled ? (
             <ArtifactSharingOffNotice
